@@ -214,3 +214,45 @@ footer {
         grid-row: 1;
     }
 }
+
+.listening {
+    margin-block-start: clamp(2.75rem, 8vw, 4rem);
+}
+
+.listening-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    background: #1d1822;
+}
+
+.listening-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 3.5rem;
+    height: 3.5rem;
+    overflow: hidden;
+    color: var(--accent);
+    background: var(--background);
+}
+
+.listening-art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.listening-copy { min-width: 0; overflow-wrap: anywhere; }
+.listening-copy .eyebrow { color: var(--accent); }
+#spotify-artist { color: var(--secondary); }
+#spotify-link { margin-inline-start: auto; color: var(--accent); font: 0.6875rem/1.5 var(--mono); }
+[hidden] { display: none !important; }
+
+@media (max-width: 32rem) {
+    .listening-card { flex-wrap: wrap; }
+}

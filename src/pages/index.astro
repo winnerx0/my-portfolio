@@ -97,6 +97,23 @@ const projects = [
                     <span>Agents and the tools around them.</span>
                 </p>
 
+                <section class="listening" aria-labelledby="listening-title">
+                    <h2 id="listening-title">Currently listening</h2>
+                    <div class="listening-card" id="spotify-card" aria-live="polite">
+                        <div class="listening-art" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+                                <path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.5 17.3a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.58-1.05 8.52-.6 11.66 1.33a.75.75 0 0 1 .25 1.04Zm1.47-3.27a.94.94 0 0 1-1.3.31c-3.22-1.98-8.13-2.56-11.94-1.4a.94.94 0 0 1-.55-1.8c4.36-1.32 9.77-.68 13.48 1.6a.94.94 0 0 1 .31 1.29Zm.13-3.4C15.24 8.32 8.9 8.1 5.22 9.21a1.12 1.12 0 0 1-.65-2.15c4.22-1.28 11.22-1.03 15.7 1.63a1.12 1.12 0 0 1-1.17 1.94Z"/>
+                            </svg>
+                        </div>
+                        <div class="listening-copy">
+                            <p class="eyebrow">Spotify</p>
+                            <p id="spotify-status">Not listening right now</p>
+                            <p id="spotify-artist" hidden></p>
+                        </div>
+                        <a id="spotify-link" hidden target="_blank" rel="noopener noreferrer">Open on Spotify ↗</a>
+                    </div>
+                </section>
+
                 <section id="projects" class="projects" aria-labelledby="projects-title">
                     <h2 id="projects-title">Projects</h2>
                     <ul class="project-list">
@@ -120,3 +137,51 @@ const projects = [
         </div>
     </body>
 </html>
+
+<script>
+    const status = document.getElementById("spotify-status");
+    const artist = document.getElementById("spotify-artist");
+    const link = document.getElementById("spotify-link") as HTMLAnchorElement | null;
+    const art = document.querySelector<HTMLElement>(".listening-art");
+    let artwork: HTMLImageElement | null = null;
+
+    function clearTrack() {
+        if (status) status.textContent = "Not listening right now";
+        if (artist) { artist.hidden = true; artist.textContent = ""; }
+        if (link) { link.hidden = true; link.removeAttribute("href"); }
+        artwork?.remove();
+        artwork = null;
+        art?.classList.remove("has-art");
+    }
+
+    async function refreshTrack() {
+        try {
+            const response = await fetch("/api/spotify");
+            if (!response.ok) { clearTrack(); return; }
+            const { track } = await response.json();
+            if (!track || !status || !artist || !link) { clearTrack(); return; }
+            status.textContent = track.name;
+            artist.textContent = track.artists;
+            artist.hidden = false;
+            link.href = track.url;
+            link.hidden = false;
+            if (art && track.artwork && artwork?.src !== track.artwork) {
+                artwork?.remove();
+                artwork = document.createElement("img");
+                artwork.alt = "";
+                artwork.src = track.artwork;
+                art.append(artwork);
+                art.classList.add("has-art");
+            } else if (!track.artwork) {
+                artwork?.remove();
+                artwork = null;
+                art?.classList.remove("has-art");
+            }
+        } catch {
+            clearTrack();
+        }
+    }
+
+    void refreshTrack();
+    window.setInterval(() => { if (!document.hidden) void refreshTrack(); }, 30000);
+</script>
